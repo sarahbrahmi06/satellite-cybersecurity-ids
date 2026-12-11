@@ -47,7 +47,7 @@ def latency_per_record_ms(model, X, repeats: int = 5, batch: int = 1) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="temporal")
+    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="blocked")
     args = ap.parse_args()
     FIG.mkdir(parents=True, exist_ok=True)
 
@@ -58,10 +58,9 @@ def main() -> None:
     noised_ok = pp.NOISED_PATH.exists()
     if noised_ok:
         dn = pp.load_csv(pp.NOISED_PATH)
-        shared = [c for c in X_tr.columns if c in dn.columns]
-        missing = set(X_tr.columns) - set(shared)
+        missing = [c for c in X_tr.columns if c not in dn.columns]
         if missing:
-            print(f"Noised set lacks {len(missing)} features; filling with training medians.")
+            print(f"Shifted file lacks {len(missing)} training features; missing values use clean-training medians.")
         Xn, yn = pp.build_features(dn, feature_cols=list(X_tr.columns))
         Xn = Xn.fillna(X_tr.median())
         known = yn.isin(le.classes_)
@@ -102,6 +101,8 @@ def main() -> None:
     print(res.round(4).to_string(index=False))
 
     # F1 vs latency trade-off plot
+    if res.empty:
+        return
     fig, ax = plt.subplots(figsize=(6, 4))
     for _, r in res.iterrows():
         ax.scatter(r["latency_ms_per_record"], r["macro_f1_clean"], s=80)

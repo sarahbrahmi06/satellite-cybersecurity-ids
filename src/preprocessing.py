@@ -1,8 +1,7 @@
-"""Loading, auditing and splitting the CuCD-ID dataset.
+"""Loading, auditing and splitting CuCD-ID data.
 
-Column names in CuCD-ID are not hard-coded here beyond the label. Run
-`audit_columns` on Day 2 and put any identifier / label-derived / metadata
-columns into DROP_COLUMNS below before trusting any score.
+Imputation is performed only after the training split has been created, so
+held-out and shifted-file statistics cannot influence fitted preprocessing.
 """
 from __future__ import annotations
 
@@ -55,9 +54,10 @@ def audit_columns(df: pd.DataFrame) -> pd.DataFrame:
 def build_features(
     df: pd.DataFrame, drop: list[str] | None = None, feature_cols: list[str] | None = None
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Numeric features only; constant columns removed; inf/NaN -> median.
+    """Select numeric features and replace infinities with NaN.
 
-    Pass `feature_cols` to force the same columns (e.g. for the noised set).
+    Missing values remain untouched until training-only imputation. Pass
+    feature_cols to force the same columns and order for another dataset.
     """
     drop = list(DROP_COLUMNS if drop is None else drop)
     y = df[LABEL_COL]
@@ -71,8 +71,13 @@ def build_features(
     else:
         X = X.reindex(columns=feature_cols)
     X = X.replace([np.inf, -np.inf], np.nan)
-    X = X.fillna(X.median())
     return X, y
+
+
+def impute_from_training_medians(X_train: pd.DataFrame, X_test: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Fit medians on training records only and reuse them on held-out data."""
+    medians = X_train.median().fillna(0.0)
+    return X_train.fillna(medians), X_test.fillna(medians)
 
 
 def encode_labels(y: pd.Series) -> tuple[np.ndarray, LabelEncoder]:
