@@ -78,7 +78,7 @@ The noise-augmented file is derived from the clean file. It is used only as a **
 
 - Retain numeric columns and remove constant columns.
 - Replace infinite values with missing values.
-- Impute missing values using medians calculated from the training data.
+- Split the data before imputation; calculate missing-value medians on training records only and reuse them for held-out and shifted data.
 - Exclude identifier-like and protocol-fingerprint columns: `MsgId`, `ApId`, `CmdCode`, `TimeRadians`, and `SequenceCount`.
 - `MsgId` and `ApId` encode the same information: `MsgId = ApId + 6144`.
 - Retain 18 behavioural features, as specified in `config.json`: message length, sliding-window statistics (count, unique IDs, average and standard deviation of length, interval mean / max / min), and operating-system memory counters.
@@ -120,7 +120,6 @@ This produces **20,000 training records** and **4,750 test records**.
 .
 ├── README.md
 ├── requirements.txt
-├── config.json              # Seed, split type, class labels, feature list
 ├── data/                    # Place raw_dataset.csv and noised_dataset.csv here (not tracked)
 ├── src/
 │   ├── preprocessing.py     # Feature selection, cleaning, blocked split
@@ -169,14 +168,16 @@ Download CuCD-ID v3 and place `raw_dataset.csv` and `noised_dataset.csv` in the 
 ### 4. Run the pipeline
 
 ```bash
-python src/train.py
-python src/evaluate.py
-python src/explain.py
+python -m src.train --split blocked
+python -m src.evaluate --split blocked
+python -m src.explain --split blocked
 ```
 
 Outputs are written to `results/`.
 
-> **Reproducibility note:** Use the package versions specified in `requirements.txt`. Serialised scikit-learn models may fail to load under a different scikit-learn version.
+> **Reproducibility note:** `requirements.txt` currently lists dependencies without pinning exact versions. Record the installed package versions (for example, with `pip freeze`) after a successful run. Serialised scikit-learn models may fail to load under a different scikit-learn version.
+>
+> **Historical-results note:** The tracked CSV metrics were generated before the train-only imputation correction. Rerunning the updated pipeline may change results. Treat the committed metrics as archived outputs until the corrected pipeline has been rerun and the paper and project page have been reconciled.
 
 ## Limitations
 
