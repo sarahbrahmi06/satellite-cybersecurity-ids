@@ -1,0 +1,4 @@
+model,split,macro_f1,macro_precision,macro_recall,train_time_s
+Random Forest,blocked,1.0,1.0,1.0,0.6824221997521818
+Logistic Regression,blocked,1.0,1.0,1.0,0.09373229974880815
+XGBoost,blocked,1.0,1.0,1.0,0.9342681998386979

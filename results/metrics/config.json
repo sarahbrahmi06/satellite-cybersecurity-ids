@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "split": "blocked",
+  "classes": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "features": [
+    "MsgLength",
+    "FlowLengthInWindow",
+    "SlidingWindowMeanIntervalSec",
+    "SlidingWindowMaxIntervalSec",
+    "SlidingWindowMinIntervalSec",
+    "MessageCountInWindow",
+    "UniqueMessageIDsInWindow",
+    "AverageMessageLengthInWindow",
+    "MessageRateInWindow",
+    "StdDevMessageLengthInWindow",
+    "MemoryAnonMB",
+    "MemoryFileMB",
+    "MemoryKernelstackMB",
+    "MemoryPageTableMB",
+    "MemorySocketMB",
+    "MemoryPercpuMB",
+    "MemoryShmemMB",
+    "MemorySlabUnreclaimableMB"
+  ]
+}
