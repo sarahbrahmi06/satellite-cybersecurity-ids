@@ -46,7 +46,7 @@ def top_features(vals: np.ndarray, cols, classes, k: int = 10) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="temporal")
+    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="blocked")
     ap.add_argument("--n", type=int, default=300)
     args = ap.parse_args()
     FIG.mkdir(parents=True, exist_ok=True)
