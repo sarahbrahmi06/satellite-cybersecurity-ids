@@ -1,6 +1,6 @@
 """Train RF, XGBoost (fallback HistGradientBoosting) and Logistic Regression.
 
-Run from the project root:  python -m src.train [--split temporal|stratified]
+Run from the project root:  python -m src.train [--split blocked|temporal|stratified]
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, f1_score, precision_score, recall_score
 from sklearn.pipeline import make_pipeline
@@ -35,16 +35,12 @@ def make_models(n_classes: int) -> dict:
             LogisticRegression(max_iter=1000, class_weight="balanced"),
         ),
     }
-    try:
-        from xgboost import XGBClassifier
+    from xgboost import XGBClassifier
 
-        models["XGBoost"] = XGBClassifier(
-            n_estimators=200, max_depth=6, learning_rate=0.1,
-            random_state=SEED, n_jobs=-1, eval_metric="mlogloss",
-        )
-    except Exception as exc:  # install problems -> documented fallback
-        print(f"XGBoost unavailable ({exc}); using HistGradientBoostingClassifier")
-        models["XGBoost"] = HistGradientBoostingClassifier(random_state=SEED)
+    models["XGBoost"] = XGBClassifier(
+        n_estimators=200, max_depth=6, learning_rate=0.1,
+        random_state=SEED, n_jobs=-1, eval_metric="mlogloss",
+    )
     return models
 
 
@@ -67,12 +63,13 @@ def prepare(split: str):
         X_tr, X_te, y_tr, y_te = pp.blocked_split(X, y_enc)
     else:
         X_tr, X_te, y_tr, y_te = pp.stratified_split(X, y_enc)
+    X_tr, X_te = pp.impute_from_training_medians(X_tr, X_te)
     return X_tr, X_te, y_tr, y_te, le
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="temporal")
+    ap.add_argument("--split", choices=["temporal", "blocked", "stratified"], default="blocked")
     args = ap.parse_args()
 
     (RESULTS / "metrics").mkdir(parents=True, exist_ok=True)
