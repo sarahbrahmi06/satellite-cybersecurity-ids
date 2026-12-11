@@ -18,6 +18,7 @@ def main() -> None:
     X, y = pp.build_features(df, drop=[])  # nothing dropped: audit everything
     y_enc, _ = pp.encode_labels(y)
     X_tr, X_te, y_tr, y_te = pp.blocked_split(X, y_enc)
+    X_tr, X_te = pp.impute_from_training_medians(X_tr, X_te)
 
     rows = []
     for col in X.columns:
